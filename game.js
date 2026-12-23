@@ -2805,7 +2805,7 @@ function clUse(s){SAVE=Object.assign(newSave(),s);for(const h in JST)if(SAVE.cl[
 function clMerge(r){if(!r)return 0;if(!r.s){CL.dirty=1;return 0}const a=clScore(SAVE),b=clScore(r.s);if(b>a||b==a&&(r.s.ts||0)>(SAVE.ts||0)){clUse(r.s);return 1}CL.dirty=1;return 0}
 // 늦게 연결되면 시작 화면이나 로비에 있을 때만 바꾼다
 let CLP=null;function clStart(){CLP=clInit();return CLP}
-function clLate(){if(!CLP||CL.done)return;CLP.then(r=>{const f=()=>{if(CL.done)return;if(G.mode!='menu')return setTimeout(f,1500);CL.done=1;if(clMerge(r)){if($('scr').className=='on ttl')title();else lobby();toast('계정에 저장된 기록을 불러왔다.')}};f()})}
+function clLate(){if(!CLP||CL.done)return;CLP.then(r=>{const f=()=>{if(CL.done)return;if(G.mode!='menu'||opPlay.x)return setTimeout(f,1500);CL.done=1;if(clMerge(r)){if($('scr').className=='on ttl')title();else lobby();toast('계정에 저장된 기록을 불러왔다.')}};f()})}
 // ----- 월드를 골라 시작하기(기록이 사라졌을 때) -----
 function fromWorld(w){const keep=SAVE.snd;SAVE=newSave();SAVE.snd=keep;const L0={2:11,3:16,4:23}[w]||1,NEW=['1-3a','2-1a','3-2a','3-4a'];for(let k=1;k<w;k++)for(const id of WORLD[k].st){const s=STG[id];if(s.sub||NEW.includes(id))continue;SAVE.cl[id]=1;if(s.reward)addGear(s.reward)}
  for(const h in JST)if(SAVE.cl[JST[h]]){SAVE.f['j_'+h]=1;SAVE.h[h]={lv:L0,xp:0,st:0}}SAVE.h.haram.lv=L0;SAVE.party=['haram','danpung','mio','tongtong'].filter(h=>SAVE.h[h]);SAVE.tools.bomb=1;SAVE.f.foxin=SAVE.f.w1=1;if(w>2){SAVE.tools.hook=1;SAVE.f.w2=1}if(w>3)SAVE.f.w3=1;SAVE.gold=[0,0,2500,6000,12000][w];SAVE.gem=[0,0,900,1500,2200][w];SAVE.stamp=[0,0,10,20,30][w];SAVE.seen.t=1;SAVE.q=Math.max(0,QUEST.findIndex(q=>!qok(q)));for(const h of SAVE.party)try{autoEq(h)}catch(e){}save();CL.force=0}
@@ -2836,7 +2836,7 @@ const OPS=[
  {t:6.4,mu:'dark',cam:[[1.04,0,-2],[1.26,2,4]],fx:'ink',shake:5,snd:[[.1,'rumble'],[2.6,'roar']],L:[[1,'우리는 그것을 <b>고요</b>라고 부른다.']]},
  {t:9.4,mu:'storm',cam:[[1.13,-4,4],[1,1,0]],fx:'storm',snd:[[.1,'thunder'],[3,'gust'],[5.2,'thunder']],L:[[1.2,'또 잊어버리면 어떡하지?','c1'],[5,'그러면 내가 또,<br>처음 인사하지.','c2']]},
  {t:4.2,mu:'',cam:[[1.16,0,6],[1,0,0]],fx:'morn',flash:1,shake:9,shT:1.1,snd:[[.35,'alarm'],[1.4,'alarm']],L:[[.55,'지각이다!!!','big']]},
- {t:9,mu:'sled',cam:[[1.12,-4,4],[1,2,0]],fx:'run',snd:[[.2,'gust'],[4.6,'star']],L:[[.7,'오늘은 내 첫 출근 날.'],[3.4,'그런데 나한테<br>편지가 먼저 와 있었다.']],logo:7}];
+ {t:7.6,mu:'sled',cam:[[1.12,-4,4],[1,2,0]],fx:'run',snd:[[.2,'gust'],[4.6,'star']],L:[[.7,'오늘은 내 첫 출근 날.'],[3.4,'그런데 나한테<br>편지가 먼저 와 있었다.']]}];
 const opURLs=()=>OPS.map((_,i)=>`a/in_${i+1}.webp`);
 function opPlay(done){SAVE.seen.op=1;save();const el=$('cg');el.className='on op';el.onpointerdown=null;
  el.innerHTML='<div class="oi"></div><div class="oi"></div><canvas></canvas><div class="ofl"></div><div class="lo olo"><span>하늘을 나는</span><h1>별빛 우체국</h1></div><div class="tx"></div><button class="osk">건너뛰기 ▸▸</button>';
@@ -2875,7 +2875,9 @@ function opPlay(done){SAVE.seen.op=1;save();const el=$('cg');el.className='on op
   draw(dt);if(t>S.t+(S.logo?1.4:0))go(n+1);if(on)requestAnimationFrame(step)};
  go(0);last=performance.now();requestAnimationFrame(step)}
 // 처음 하는 사람: 첫 화면 → 인트로 → 1-1. 나머지 그림은 그동안 뒤에서 받는다
-function opStart(){const f=()=>whenReady(()=>startStage('1-1'));if(SAVE.seen.op)return f();opPlay(f);setTimeout(()=>{if(!opPlay.x)return;$('scr').innerHTML='';$('scr').className='';$('blk').style.opacity=1},650)}   // 인트로 뒤에 깔린 첫 화면을 미리 치워 끝날 때 비치지 않게
+function opStart(){const f=()=>whenReady(()=>startStage('1-1'));if(SAVE.seen.op)return f();$('blk').style.transition='none';$('blk').style.opacity=1;opPlay(f);
+ // 첫 화면은 바로 치우고 검은 바탕을 깐다. 인트로가 끝나면 그림 없이 검은 화면에서 1-1로 들어간다
+ $('scr').innerHTML='';$('scr').className='';setTimeout(()=>{$('blk').style.transition='';if(opPlay.x)$('blk').style.opacity=1},60)}
 {const a0=openAlbum;openAlbum=function(){a0();const b=$('aL');if(!b)return;const o=document.createElement('button');o.className='b2';o.style.marginLeft='16px';o.textContent='첫 이야기 다시 보기';o.onclick=()=>opPlay(()=>music('lobby'));b.after(o)}}
 {const s0=startStage,l0=lobby;startStage=function(...a){LD.done?s0(...a):whenReady(()=>s0(...a))};lobby=function(...a){LD.done?l0(...a):whenReady(()=>l0(...a))}}
 
