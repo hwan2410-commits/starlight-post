@@ -2875,7 +2875,7 @@ function opPlay(done){SAVE.seen.op=1;save();const el=$('cg');el.className='on op
   draw(dt);if(t>S.t+(S.logo?1.4:0))go(n+1);if(on)requestAnimationFrame(step)};
  go(0);last=performance.now();requestAnimationFrame(step)}
 // 처음 하는 사람: 첫 화면 → 인트로 → 1-1. 나머지 그림은 그동안 뒤에서 받는다
-function opStart(){const f=()=>whenReady(()=>startStage('1-1'));SAVE.seen.op?f():opPlay(f)}
+function opStart(){const f=()=>whenReady(()=>startStage('1-1'));if(SAVE.seen.op)return f();opPlay(f);setTimeout(()=>{if(!opPlay.x)return;$('scr').innerHTML='';$('scr').className='';$('blk').style.opacity=1},650)}   // 인트로 뒤에 깔린 첫 화면을 미리 치워 끝날 때 비치지 않게
 {const a0=openAlbum;openAlbum=function(){a0();const b=$('aL');if(!b)return;const o=document.createElement('button');o.className='b2';o.style.marginLeft='16px';o.textContent='첫 이야기 다시 보기';o.onclick=()=>opPlay(()=>music('lobby'));b.after(o)}}
 {const s0=startStage,l0=lobby;startStage=function(...a){LD.done?s0(...a):whenReady(()=>s0(...a))};lobby=function(...a){LD.done?l0(...a):whenReady(()=>l0(...a))}}
 
