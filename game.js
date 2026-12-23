@@ -902,7 +902,7 @@ function bubble(w,t,opts){let o={t:0,n:0,done:false,sel:-1,ob:null};const el=$('
   if(opts&&o.n>=t.length&&!o.op){o.op=1;$('bubO').innerHTML=opts.map((q,i)=>`<button data-i="${i}">${q}</button>`).join('');for(const b of $('bubO').children)b.onclick=ev=>{ev.stopPropagation();o.sel=+b.dataset.i;sfx('click')}}
   if(opts&&o.sel>=0){el.style.display='none';return{v:o.sel}}return false}}}
 function bubPos(o){const el=$('bub');if(!o.ob){el.style.left=VW/2+'px';el.style.top=VH-70+'px';el.style.setProperty('--ax','0px');el.classList.add('noar');return}el.classList.remove('noar');const[a,b]=wx(o.ob);const X=isoX(a,b)-G.cam.x+VW/2,Y=isoY(a,b)-G.cam.y+VH/2-(o.ob.M&&o.ob.M.boss&&!o.ob.M.hs&&!o.ob.M.mb||o.ob.bs?178:112)-(o.ob.z||0)*ZPX;const w=el.offsetWidth/2+16,x=clamp(X,w,VW-w),y=clamp(Y,el.offsetHeight+56,VH-60);el.style.left=x+'px';el.style.top=y+'px';el.style.setProperty('--ax',clamp(X-x,-w+50,w-50)+'px')}
-const say=(w,t)=>bubble(w,t),ask=(w,t,o)=>bubble(w,t,o);
+let say=(w,t)=>bubble(w,t);const ask=(w,t,o)=>bubble(w,t,o);
 const wait=t=>({t,up(dt){this.t-=AUT()?dt*20+.2:dt;return this.t<=0}});
 const cam=(x,y,t=.7)=>({up(dt){if(!this.i){this.i=t;G.cam.hold=1;G.cam.tg={x,y}}this.i-=AUT()?1:dt;return this.i<=0}});
 const camB=()=>({up(){G.cam.hold=0;G.cam.tg=null;return true}});
@@ -3228,6 +3228,41 @@ function opStart(){const f=()=>whenReady(()=>startStage('1-1'));if(SAVE.seen.op)
  $('scr').innerHTML='';$('scr').className='';setTimeout(()=>{$('blk').style.transition='';if(opPlay.x)$('blk').style.opacity=1},60)}
 {const a0=openAlbum;openAlbum=function(){a0();const b=$('aL');if(!b)return;const o=document.createElement('button');o.className='b2';o.style.marginLeft='16px';o.textContent='첫 이야기 다시 보기';o.onclick=()=>opPlay(()=>music('lobby'));b.after(o)}}
 {const s0=startStage,l0=lobby;startStage=function(...a){LD.done?s0(...a):whenReady(()=>s0(...a))};lobby=function(...a){LD.done?l0(...a):whenReady(()=>l0(...a))}}
+
+// ===== PC에서 하기: 단추에 키 글자, Esc로 닫기, 글자로 하는 안내 =====
+const PCK={on:0,K:{bAtk:'Space',bDash:'Shift',bSkill:'L',bTool:'I',bItem:'U',bPause:'Esc',bGoal:'Tab'},
+ T:[['화면 왼쪽을 끌면 움직이고, 오른쪽 큰 버튼으로 공격한다. 빨간 범위가 차오르면 구르기로 피하자.','방향키나 WASD로 움직이고, 스페이스로 공격한다. 빨간 범위가 차오르면 시프트로 굴러 피하자.'],
+  ['조이스틱으로 방향을 튼다. 구르기 단추를 누르면 뭉치가 힘껏 달린다!','방향키로 방향을 튼다. 시프트를 누르면 뭉치가 힘껏 달린다!'],
+  ['적이 기절하면 왼쪽 위 동료 얼굴을 눌러 연계할 수 있다.','적이 기절하면 숫자 키 1~4로 동료를 불러 연계할 수 있다.']]};
+const pcT=t=>{if(PCK.on&&typeof t=='string')for(const[a,b]of PCK.T)if(t.includes(a))t=t.replace(a,b);return t};
+{const s0=say;say=function(w,t,...a){return s0(w,pcT(t),...a)};const t0=toast;toast=function(t){t0(pcT(t))}}
+function pcMark(){for(const i in PCK.K){const b=$(i);if(b&&!b.querySelector('kbd')){const k=document.createElement('kbd');k.textContent=PCK.K[i];b.appendChild(k)}}
+ const P=$('party').children;if(P.length>1)for(let i=0;i<P.length;i++)if(!P[i].querySelector('kbd')){const k=document.createElement('kbd');k.textContent=i+1;P[i].appendChild(k)}}
+function pcSet(v){v=v?1:0;if(v==PCK.on)return;PCK.on=v;document.documentElement.classList.toggle('kb',!!v);if(v)pcMark()}
+{const h0=hud;hud=function(){const r=h0.apply(this,arguments);if(PCK.on)pcMark();return r};let c=0;const k0=hudTick;hudTick=function(){k0();if(PCK.on&&++c%30==0)pcMark()}}
+// 메뉴의 조작 방법과 멈춤 화면에 키 안내
+const PCH=[['이동','방향키 · WASD'],['공격 · 대화','스페이스'],['구르기','시프트'],['무기 기술','L'],['도구','I'],['회복 아이템','U'],['동료 교대','1 ~ 4'],['가방','B'],['임무 보기','Tab'],['멈춤 · 닫기','Esc']];
+{const m0=openMenu;openMenu=function(){m0();if(!PCK.on)return;const h=[...$('ov').querySelectorAll('h3')].find(e=>e.textContent=='조작 방법');if(!h)return;const p=h.nextElementSibling;p.innerHTML=`<span class="kyl">${PCH.map(k=>`<b>${k[0]}</b><i>${k[1]}</i>`).join('')}</span>맞기 직전에 구르면 다음 공격이 두 배로 강해진다.`}}
+{const f0=fail;fail=function(){f0();if(!PCK.on)return;setTimeout(()=>{const p=document.querySelector('.rs.fl p');if(p)p.textContent=pcT(p.textContent)},1130)}}
+// 맨 위에 열린 창 하나만 닫는다. 닫을 것이 없으면 false
+function pcClose(){const st=$('st');const c=[...st.querySelectorAll('.cfm')].pop();
+ if(c){const b=c.querySelector('.x,[data-n],#cN,[data-w="0"]');const h=c.querySelector('h2');if(b&&!(h&&h.textContent.startsWith('하던 배달')))b.click();return true} // 하던 배달 묻는 창은 닫으면 기록이 지워지므로 직접 고르게 둔다
+ if($('ipk').className){$('ipk').className='';return true}
+ if(G.mode=='play'||G.mode=='end')return false;
+ const v=$('ov');if(v&&v.innerHTML){const s=[...v.querySelectorAll('.sc')].pop()||st.querySelector('.sc');const x=s&&s.querySelector('.x');if(x){x.click();return true}const b=v.querySelector('.tb .bk');if(b){b.click();return true}return true}
+ for(const i of['sX','pR'])if($(i)){sfx('click');$(i).click();return true}
+ return false}
+addEventListener('keydown',e=>{const t=e.target;if(t&&/TEXTAREA|INPUT/.test(t.tagName)){if(e.code=='Escape'&&pcClose())e.stopImmediatePropagation();return}
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.code;if(/^(Arrow|Key[WASDJKLIUB]$|Space|Shift|Tab|Escape|Digit[1-4])/.test(k))pcSet(1);
+ if(/^(Space|Tab|Arrow)/.test(k))e.preventDefault();if(e.repeat)return;
+ if(k=='Escape'&&pcClose())return e.stopImmediatePropagation();
+ if(G.mode=='pause'&&(k=='Tab'&&$('sX')||k=='KeyB'&&$('ov'))){pcClose();return e.stopImmediatePropagation()}
+ if((k=='Space'||k=='Enter')&&G.mode=='menu'&&!document.querySelector('.cfm')&&$('scr').classList.contains('ttl')&&$('scr').onclick){e.preventDefault();$('scr').onclick();e.stopImmediatePropagation()}},true);
+// 마우스로 누른 단추에 초점이 남으면 스페이스를 칠 때 그 단추가 또 눌린다
+addEventListener('click',e=>{const a=document.activeElement;if(a&&a.tagName=='BUTTON')a.blur()});
+addEventListener('pointerdown',e=>pcSet(e.pointerType=='mouse'),true);
+try{if(matchMedia('(hover:hover) and (pointer:fine)').matches)pcSet(1)}catch(e){}
 
 // ===== 화면 맞춤·입력·시작 =====
 let ROT=0,SC=1;const QX=navigator.maxTouchPoints>0?1.25:1.5;
